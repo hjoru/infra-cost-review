@@ -14,7 +14,7 @@ description: 從雲端監控服務（AWS CloudWatch；Azure Monitor 待擴充）
 新增其他雲端時，新增 `references/<provider>.md`，並依照 azure.md 的章節結構撰寫。
 
 ## 安全規則
-- **只能執行唯讀指令**（`describe-*`、`list-*`、`get-*`、`az ... list/show`）。不得建立、修改或刪除任何資源，也不得替使用者開啟 detailed metrics 或 request metrics，只能建議。
+- **只能執行唯讀查詢**（MCP 的 `Describe*`、`List*`、`Get*` API；CLI 的 `describe-*`、`list-*`、`get-*`、`az ... list/show`）。不得建立、修改或刪除任何資源，也不得替使用者開啟 detailed metrics 或 request metrics，只能建議。
 - 建議開啟 detailed metrics、shard-level metrics、S3 request metrics 等時，**要同時說明開啟後會產生的費用**（見 references）。
 - 查詢前先顯示帳號、區域或訂閱，並跟使用者確認是正確的環境。成本評估通常要看 **prod**，dev 的流量沒有參考價值。
 - 會產生費用的查詢要先告知並取得同意，例如 Logs Insights 依掃描量計費；一般 metrics 查詢的費用可以忽略。
@@ -28,7 +28,10 @@ description: 從雲端監控服務（AWS CloudWatch；Azure Monitor 待擴充）
 - 找出這些資源在雲端上的**實際名稱或 ID**，依 references 中「定位資源」一節操作（例如 CloudFormation stack resources）。stack 名稱、環境不確定時，列出候選讓使用者選。
 
 ### 2. 確認環境與憑證
-依 references 的「前置檢查」執行。憑證無效或 CLI 未安裝時，告訴使用者需要執行的指令（建議用 `! <command>` 在對話中執行），不要自行嘗試其他憑證。
+依 references 的「執行方式」與「前置檢查」執行：
+- **優先使用雲端供應商的 MCP**（AWS：AWS MCP server 的 `run_script`）。工具未載入時先用 ToolSearch 載入；未連線時告訴使用者執行 `/mcp` 連線。
+- 使用者不連線，或 MCP 抓取失敗時，才改用 CLI。憑證無效或 CLI 未安裝時，告訴使用者需要執行的指令（建議用 `! <command>` 在對話中執行），不要自行嘗試其他憑證。
+- 在報告與 YAML 的 `sources` 中註明資料來源是 MCP 或 CLI。
 
 ### 3. 抓 metrics
 依 references 的對照表，對每個資源抓：
@@ -40,7 +43,7 @@ description: 從雲端監控服務（AWS CloudWatch；Azure Monitor 待擴充）
 - **Log 量**：每個 log group 最近 30 天的**每日** `IncomingBytes`，搭配對應函式的每日呼叫次數與處理筆數，拆出「每次呼叫」與「每筆資料 / 每個請求」的 log bytes（方法見 references）。
 - **讀寫拆分**：入口沒有分路由的 metric 時，從下游推算（寫入看串流或資料庫寫入量，讀取看查詢函式的呼叫次數），並註明是推算值。
 
-時間範圍用 Python 產生 UTC ISO 時間（macOS 與 Linux 的 `date` 參數不同），結果用 Python 彙總，不要心算。
+用 MCP 時，時間範圍與彙總都在 MCP 腳本內用 Python 完成，只回傳彙總後的數字；用 CLI 時，時間範圍用 Python 產生 UTC ISO 時間（macOS 與 Linux 的 `date` 參數不同），結果用本機 Python 彙總。不要心算。
 
 ### 4. 檢查資料品質
 - 資料少於 7 天、全部為 0 或明顯是壓測流量時，要提醒使用者這些數字不具代表性。

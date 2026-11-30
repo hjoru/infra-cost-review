@@ -32,5 +32,6 @@ cp -R infra-cost-review/skills/* ~/.claude/skills/
 在 Claude Code 中輸入 `/infra-cost-review`，或直接說「評估這個架構的成本」。
 
 - 預設區域 us-east-1；單價可用內建的 `references/pricing.md`，或改用 MCP 抓最新價格。
-- `infra-billing` 與 `infra-traffic-metrics` 需要 AWS CLI 憑證。Cost Explorer API 每次請求 0.01 USD，執行前會先詢問。
+- `infra-billing` 與 `infra-traffic-metrics` 優先使用 AWS MCP server（`run_script` / `call_boto3`）查詢；未連線時可在 Claude Code 執行 `/mcp` 連線，不連線則改用本機 AWS CLI 憑證。
+- Cost Explorer API 每次請求 0.01 USD（MCP 與 CLI 都一樣），執行前會先詢問。
 - Azure 的 references 尚未完成。

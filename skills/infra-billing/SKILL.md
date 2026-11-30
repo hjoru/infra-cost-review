@@ -17,6 +17,7 @@ description: 從雲端帳單服務（AWS Cost Explorer；Azure Cost Management �
 - **只能執行唯讀查詢。** 不得啟用 cost allocation tag、不得修改 Cost Explorer 設定、不得建立 budget 或報表；需要時只能建議使用者自己做。
 - 帳單 API 可能收費（AWS Cost Explorer API 每次請求 0.01 USD，分頁每頁都算）。開始前先告知預計呼叫次數，取得同意。
 - 查詢前顯示帳號或訂閱，跟使用者確認。
+- **優先使用雲端供應商的 MCP**（AWS：AWS MCP server 的 `run_script`，見 references 的「執行方式」）。未連線時告訴使用者執行 `/mcp` 連線；使用者不連線或 MCP 抓取失敗時，才改用 CLI。報告中註明資料來源是 MCP 或 CLI。用 MCP 一樣要遵守上面的費用規則（Cost Explorer 每次請求照樣收費）。
 
 ## 流程
 
@@ -36,7 +37,7 @@ description: 從雲端帳單服務（AWS Cost Explorer；Azure Cost Management �
 ### 3. 抓資料
 依 references 的指令，以「服務 × 計費項目」分組，每一列都要有：金額、用量、用量單位。
 - 同時抓「未折扣金額」與「折扣後的實際金額」（例如 AWS 的 `UnblendedCost` 與 `NetAmortizedCost`），兩者不同時代表有 Savings Plans、RI 或合約折扣。
-- 結果存成 JSON 放在 scratchpad，用 Python 彙總，不要心算。
+- 用 MCP 時，在 MCP 腳本內用 Python 彙總，回傳整理後的列；把回傳結果存成 JSON 放在 scratchpad。用 CLI 時，結果存成 JSON 放在 scratchpad，用本機 Python 彙總。不要心算。
 
 ### 4. 整理與檢查
 - **實際單價** = 金額 ÷ 用量（兩種金額各算一次）。
