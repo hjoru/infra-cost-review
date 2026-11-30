@@ -1,6 +1,6 @@
 ---
 name: infra-cost-review
-description: 評估 AWS 基礎架構（CloudFormation / SAM / Serverless Framework / Terraform / CDK）的成本。新系統用定價計算每月與每日成本（寫入與讀取路徑、固定與累積型成本）；已上線系統以實際帳單（infra-billing）與流量 metrics（infra-traffic-metrics）為基準，只推算流量成長後會增加的費用。不含優化建議。當使用者要求「分析/評估/估算這個架構的成本」、「這會花多少錢」、「流量成長後費用會增加多少」、「infra cost」、「帳單會不會爆」或要比較架構方案費用時使用。
+description: 評估 AWS 基礎架構 IaC 模板的成本（目前只在 CloudFormation 測試過）。新系統用定價計算每月與每日成本（寫入與讀取路徑、固定與累積型成本）；已上線系統以實際帳單（infra-billing）與流量 metrics（infra-traffic-metrics）為基準，只推算流量成長後會增加的費用。不含優化建議。當使用者要求「分析/評估/估算這個架構的成本」、「這會花多少錢」、「流量成長後費用會增加多少」、「infra cost」、「帳單會不會爆」或要比較架構方案費用時使用。
 ---
 
 # Infra 成本評估
