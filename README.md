@@ -10,6 +10,12 @@
 
 `infra-cost-review` 會在需要時呼叫另外兩個 skill，建議三個一起安裝。
 
+## 報告範例
+
+新系統模式產出的 HTML 報告開頭（每月與每日總額）。範例模板：API Gateway → Kinesis → Lambda → DynamoDB / S3，us-east-1，prod，金額為估算。
+
+![infra-cost-review 報告範例](docs/report-sample.png)
+
 ## 安裝
 
 專案層級（只在該專案可用）：
