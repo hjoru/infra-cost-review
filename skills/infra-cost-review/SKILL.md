@@ -10,6 +10,8 @@ description: 評估 AWS 基礎架構（CloudFormation / SAM / Serverless Framewo
 輔助檔案與相關 skill（需要時再讀或執行）：
 - `references/pricing.md` — 常用服務 us-east-1 單價與計費單位（第 5 步會先問使用者是否直接使用，或改用 MCP 抓最新價格）
 - `references/anti-patterns.md` — 成本反模式檢查清單（逐項比對）
+- `references/report-format.md` — 報告的固定版面：頁首欄位、各段落表頭與欄位順序（產出報告前必讀）
+- `scripts/report_html.py` — 產生報告 HTML 的共用工具（CSS、表格、金額格式）
 - `infra-billing` skill — 抓實際帳單（已上線系統）
 - `infra-traffic-metrics` skill — 抓實際流量（已上線系統，或新系統想用現有流量當假設時）
 
@@ -175,10 +177,11 @@ description: 評估 AWS 基礎架構（CloudFormation / SAM / Serverless Framewo
 ## 輸出格式
 使用使用者的語言。
 
-**最終報告一律產出成 HTML 檔**：
+**最終報告一律產出成 HTML 檔，版面固定**：
+- **先讀 `references/report-format.md`**，依其中的頁首欄位、段落、表頭與欄位順序產出；HTML 一律用 `scripts/report_html.py`（`Report`、`money`、`num`、`pct`）產生，不要另寫 CSS 或表格樣式。計算腳本用 `sys.path.insert(0, "<skill 目錄>/scripts")` 匯入，腳本存到 scratchpad 並告訴使用者完整路徑。
 - 單一自含的 `.html` 檔：CSS 內嵌，不載入任何外部資源（字型、CDN、圖片），離線也能直接用瀏覽器開啟。
 - 預設存到專案根目錄的 `cost-reports/<系統或 stack 名稱>-<YYYY-MM-DD>.html`；使用者指定位置時依指定。完成後告訴使用者檔案的完整路徑。
-- 版面：頁首只放標題、模式、區域、日期、單價來源（例如「pricing.md（基準日期 <日期>），未即時核對」；MCP 抓不到而改用 pricing.md 的項目也在這裡列出），接著直接是「每月與每日總額」，不放結論或摘要文字；每個段落用 `<h2>`；表格用 `<table>`，數字靠右對齊；ASCII 資料流圖（只有已上線系統的報告有）放在 `<pre>`；寬表格包在 `overflow-x: auto` 的容器裡，手機寬度也能看。支援淺色與深色（`prefers-color-scheme`）。
+- 版面：頁首只放模式、模板、區域、環境、日期、單價來源（例如「pricing.md（基準日期 <日期>），未即時核對」；MCP 抓不到而改用 pricing.md 的項目也在這裡列出）、計算期間，接著直接是「每月與每日總額」，不放結論或摘要文字；每個段落用 `<h2>`；表格用 `<table>`，數字靠右對齊；ASCII 資料流圖（只有已上線系統的報告有）放在 `<pre>`；寬表格包在 `overflow-x: auto` 的容器裡，手機寬度也能看。支援淺色與深色（`prefers-color-scheme`）。
 - 每個金額表都要有「每月」與「每日」兩欄（或兩張表）；有尖峰日時再加一欄「尖峰日」。
 - 對話中只回覆 HTML 檔路徑與每月 / 每日總額表，不加結論或評論，也不要在對話中重貼整份報告。
 
@@ -194,7 +197,7 @@ description: 評估 AWS 基礎架構（CloudFormation / SAM / Serverless Framewo
 5. `<h2>4. 容量門檻與設定差異`（只看費用；沒有則省略，後面的編號往前移）
 6. `<h2>5. Free Tier 後差異（第 1 個月）`：各情境 × 未計 Free Tier / Free Tier 扣除 / 扣除後；表格下方註明計入哪些 Free Tier（例如 Lambda 1M 請求 + 400K GB-秒、API GW REST 1M 請求（前 12 個月）、DynamoDB 25GB 儲存、10 個 Alarm、傳出 100GB、Logs 5GB 寫入），以及未計入的項目與原因
 
-不放「架構」（ASCII 資料流圖）、「架構與計費項目」、「每個事件觸發的計費動作」表，也不放「假設與如何實測校正」段落。
+不放「架構」（ASCII 資料流圖）、「架構與計費項目」、「每個事件觸發的計費動作」表，也不放「假設與如何實測校正」段落。資料路徑與計算用量（item 大小、處理時間、log bytes、讀取情境、公式）改寫在寫入 / 查詢段落開頭與表格下方的灰色說明（`note()`），各段的確切表頭見 `references/report-format.md`。
 
 **已上線系統**，依序：
 1. 架構與資料路徑（ASCII 資料流圖）

@@ -1,7 +1,7 @@
 # AWS 常用單價（us-east-1，On-Demand，不含 Free Tier）
 
-> 基準日期：約 2025 年（模型知識，尚未經 MCP 核對）
-> 來源：—
+> 基準日期：2026-11-30（以 Keenable 搜尋 aws.amazon.com 官方定價頁摘要核對；KMS API、資料傳出未核對）
+> 來源：aws.amazon.com/{api-gateway,lambda,kinesis/data-streams,dynamodb,s3,cloudwatch}/pricing/
 >
 > 這個檔案是備援價格表。每次評估時會先問使用者是否直接使用本檔；選擇用 MCP 抓最新價格時，若與本檔有差異，再由使用者決定是否更新本檔。更新時要同時修改上面的基準日期與來源。其他區域不適用本表。
 
@@ -65,13 +65,15 @@ Free Tier：Lambda 每月 1M 請求 + 400K GB-秒（永久）；API GW REST 1M/�
 | CloudWatch Dashboard | 每個/月（前 3 個免費） | $3.00 |
 | CloudWatch API（GetMetricData / PutMetricData 等） | 每千個 metric 或每千次請求 | $0.01 |
 | CloudWatch Logs Insights | 每 GB 掃描 | $0.005 |
-| CloudWatch Logs ingest（Lambda 等服務送出的 log） | 每 GB，可能為階梯計價 | **待確認** |
-| CloudWatch Logs Infrequent Access ingest | 每 GB | $0.25（**待確認**） |
+| CloudWatch Logs ingest（Lambda 等服務送出的 vended log，Standard） | 每 GB：前 10TB / 次 20TB / 次 20TB / 超過 50TB | $0.50 / $0.25 / $0.10 / $0.05 |
+| CloudWatch Logs Infrequent Access ingest（vended log） | 每 GB：前 10TB / 次 20TB / 次 20TB / 超過 50TB | $0.25 / $0.15 / $0.075 / $0.05 |
 | API Gateway detailed metrics | 每個 method × stage 約 7 個自訂 metric | 依自訂 metric |
 | Kinesis enhanced shard-level metrics | 每 shard × 啟用的 metric 數 | 依自訂 metric |
 | KMS customer managed key | 每把/月 | $1.00 |
 | KMS API | 每萬次 | $0.03 |
 | Secrets Manager | 每個 secret/月 + 每萬次 API | $0.40 + $0.05 |
+
+Free Tier：CloudWatch Logs 每月 5GB（寫入、保存、Logs Insights 掃描合計）；10 個 standard Alarm；3 個 Dashboard。
 
 CloudWatch Logs 保存以壓縮後大小計費；Lambda 每次呼叫會自動寫入 START / END / REPORT 約 300–450 bytes。AWS 內建的基本 metrics（Lambda、Kinesis stream-level、API Gateway 基本）免費。
 
