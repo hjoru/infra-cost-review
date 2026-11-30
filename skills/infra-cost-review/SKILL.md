@@ -96,6 +96,7 @@ description: 評估 AWS 基礎架構（CloudFormation / SAM / Serverless Framewo
   1. **使用者提供實際數字**（每月寫入量、讀取 QPS、讀寫比、payload 大小）。
   2. **從雲端 metrics 抓**：有類似系統已部署時，執行 `infra-traffic-metrics` skill，用它輸出的流量輪廓當作假設。
   3. **使用預設情境**。
+- 用 AskUserQuestion 問固定成本要算幾個環境：「dev + staging + prod」或「只算 prod」（見第 4 步）。可以和流量來源一起問。
 - 預設情境用三個寫入量：**1M / 10M / 100M 事件/月**，讀取另設一個具體情境（例：dashboard 每分鐘刷新 100 個 key ≈ 4.3M 次/月）。
 - 估計值（item 大小、Lambda 每筆處理時間）在計算時明確設定，但**新系統報告不放「假設與如何實測校正」段落**。
 - 所有金額預設不計 Free Tier；另外在報告最後放一張「Free Tier 後差異（第 1 個月）」表（見輸出格式）。
