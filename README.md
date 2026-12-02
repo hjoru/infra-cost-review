@@ -16,6 +16,12 @@
 
 ![infra-cost-review 報告範例](docs/report-sample.png)
 
+## 驗證紀錄
+
+| 日期 | 模板 | 內容 |
+|---|---|---|
+| 2026-12-02 | ad-click-aggregator-kinesis（CloudFormation） | [獨立重算，並與 Cost Explorer / CloudWatch 實際用量比對](docs/validation/ad-click-aggregator-kinesis-2026-12-02.md) |
+
 ## 安裝
 
 專案層級（只在該專案可用）：
